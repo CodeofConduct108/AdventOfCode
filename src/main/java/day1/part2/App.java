@@ -1,41 +1,38 @@
 package day1.part2;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class App {
-    public static void main(String[] args) {
-        File myObj = new File("/home/schon/dev/adventofcode/src/main/java/day1/part2/list.txt");
-        Map<Integer,Integer> counted = new HashMap<>() {};
-
-        try (Scanner myReader = new Scanner(myObj)) {
-            while (myReader.hasNextLine()) {
-                String data = myReader.nextLine();
-                counted.merge(Integer.valueOf(data.trim()), 1, Integer::sum);
+    public static void main(String[] args) throws IOException {
+        byte[] in = Files.readAllBytes(Path.of("/home/schon/dev/adventofcode/src/main/java/day1/part2/list.txt"));
+        int[] count = new int[1000];
+        int n = 0;
+        boolean digits = false;
+        for (byte b : in) {
+            if (b >= '0' && b <= '9') {
+                n = n * 10 + (b - '0');
+                digits = true;
+            } else if (digits) {
+                count[n]++;
+                n = 0;
+                digits = false;
             }
-        } catch (FileNotFoundException e) {
-            System.out.println("An error occurred.");
-            e.printStackTrace();
         }
+        if (digits) count[n]++;
 
-        Map<Integer, Integer> sorted = counted.entrySet().stream()
-                .sorted(Map.Entry.<Integer, Integer>comparingByValue()
-                        .thenComparing(Map.Entry.comparingByKey()))
-                .collect(Collectors.toMap(
-                        Map.Entry::getKey,
-                        Map.Entry::getValue,
-                        (a, b) -> a,
-                        LinkedHashMap::new
-                ));
-
-
-        List<Map.Entry<Integer, Integer>> top3 = sorted.entrySet()
-                .stream()
-                .limit(3)
-                .toList();
-
-        System.out.println(top3);
+        StringBuilder out = new StringBuilder("[");
+        for (int place = 0; place < 3; place++) {
+            int best = -1;
+            for (int i = 0; i < 1000; i++) {
+                if (count[i] > 0 && (best == -1 || count[i] < count[best])) best = i;
+            }
+            if (best == -1) break;
+            if (place > 0) out.append(", ");
+            out.append(best).append('=').append(count[best]);
+            count[best] = 0;
+        }
+        System.out.println(out.append(']'));
     }
 }

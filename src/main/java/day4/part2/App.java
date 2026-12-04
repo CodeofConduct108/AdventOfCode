@@ -1,41 +1,34 @@
 package day4.part2;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 public class App {
-    public void main(String[] args) {
-        int totallength = 0;
-        try {
-            List<String> codes = Files.readAllLines(
-                    Path.of("/home/schon/dev/adventofcode/src/main/java/day4/part2/file.txt"));
-            String code = String.join("", codes);
+    public static void main(String[] args) throws IOException {
+        byte[] in = Files.readAllBytes(Path.of("/home/schon/dev/adventofcode/src/main/java/day4/part2/file.txt"));
+        int length = 0;
+        for (byte b : in) {
+            if (b != '\n' && b != '\r') in[length++] = b;
+        }
+        System.out.println(shortest(in, 0, length));
+    }
 
-            int len = 0;
-            boolean works = false;
-
-            while (!works) {
-                len++;
-                works = true;
-
-                for (int i = 0; i < code.length(); i++) {
-                    for (int j = i + len; j < code.length(); j += len) {
-                        char a = code.charAt(i);
-                        char b = code.charAt(j);
-
-                        if (a != b && a != '?' && b != '?') {
-                            works = false;
-                        }
-                    }
+    static int shortest(byte[] code, int start, int end) {
+        int length = end - start;
+        next:
+        for (int len = 1; len < length; len++) {
+            for (int spot = start; spot < start + len; spot++) {
+                byte c = '?';
+                for (int i = spot; i < end; i += len) {
+                    byte x = code[i];
+                    if (x == '?') continue;
+                    if (c == '?') c = x;
+                    else if (c != x) continue next;
                 }
             }
-
-            totallength += len;
-
-            System.out.println(totallength);
-        } catch (Exception e) {
-            System.out.println("A happy little error trys to give you a cookie.");
+            return len;
         }
+        return length;
     }
 }

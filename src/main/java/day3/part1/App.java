@@ -3,33 +3,37 @@ package day3.part1;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 public class App {
-    public void main(String[] args) {
-        try {
-            List<String> grid = Files.readAllLines(
-                    Path.of("/home/schon/dev/adventofcode/src/main/java/day3/part1/file.txt"));
+    public static void main(String[] args) throws IOException {
+        byte[] in = Files.readAllBytes(Path.of("/home/schon/dev/adventofcode/src/main/java/day3/part1/file.txt"));
+        int stride = 0;
+        while (stride < in.length && in[stride] != '\n') stride++;
+        int width = stride > 0 && in[stride - 1] == '\r' ? stride - 1 : stride;
+        stride++;
+        int height = (in.length + 1) / stride;
 
-            int squares = 0;
-            int height = grid.size();
-            int width = grid.get(0).length();
-
-            for (int row = 0; row < height; row++) {
-                for (int col = 0; col < width; col++) {
-                    for (int size = 1; size < height - row && size < width - col; size++) {
-                        if (grid.get(row).charAt(col) == '#' &&
-                                grid.get(row + size).charAt(col) == '#' &&
-                                grid.get(row).charAt(col + size) == '#' &&
-                                grid.get(row + size).charAt(col +  size) == '#') {
-                            squares++;
-                        }
-                    }
+        int[] rows = new int[in.length];
+        int[] cols = new int[in.length];
+        int trees = 0;
+        for (int r = 0; r < height; r++) {
+            for (int c = 0; c < width; c++) {
+                if (in[r * stride + c] == '#') {
+                    rows[trees] = r;
+                    cols[trees++] = c;
                 }
             }
-            System.out.println(squares);
-        } catch (IOException e) {
-            System.out.println("A happy error walked around the corner :)");
         }
+
+        int squares = 0;
+        for (int a = 0; a < trees; a++) {
+            int ra = rows[a], ca = cols[a];
+            for (int b = a + 1; b < trees && rows[b] == ra; b++) {
+                int cb = cols[b];
+                int bottom = (ra + cb - ca) * stride;
+                if (ra + cb - ca < height && in[bottom + ca] == '#' && in[bottom + cb] == '#') squares++;
+            }
+        }
+        System.out.println(squares);
     }
 }
