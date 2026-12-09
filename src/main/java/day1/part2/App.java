@@ -1,12 +1,14 @@
 package day1.part2;
 
+import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 public class App {
     public static void main(String[] args) throws IOException {
-        byte[] in = Files.readAllBytes(Path.of("/home/schon/dev/adventofcode/src/main/java/day1/part2/list.txt"));
+        byte[] in;
+        try (FileInputStream file = new FileInputStream("/home/schon/dev/adventofcode/src/main/java/day1/part2/list.txt")) {
+            in = file.readAllBytes();
+        }
         int[] count = new int[1000];
         int n = 0;
         boolean digits = false;

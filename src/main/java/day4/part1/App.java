@@ -1,12 +1,14 @@
 package day4.part1;
 
+import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 public class App {
     public static void main(String[] args) throws IOException {
-        byte[] in = Files.readAllBytes(Path.of("/home/schon/dev/adventofcode/src/main/java/day4/part1/file.txt"));
+        byte[] in;
+        try (FileInputStream file = new FileInputStream("/home/schon/dev/adventofcode/src/main/java/day4/part1/file.txt")) {
+            in = file.readAllBytes();
+        }
         int total = 0;
         int start = 0;
         for (int i = 0; i <= in.length; i++) {
